@@ -41,6 +41,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Private Go modules
+        uses: PixoVR/pixo-build-actions/go-private-modules@e85205896d28b51aa46ba1234fe9b9a4922f000d
+        with:
+          app-id: ${{ vars.GO_MODULES_APP_ID }}
+          private-key: ${{ secrets.GO_MODULES_APP_PRIVATE_KEY }}
+
       # Initializes the CodeQL tools for scanning.
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3

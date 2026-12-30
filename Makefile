@@ -176,7 +176,7 @@ $(ENVTEST): $(LOCALBIN)
 .PHONY: image
 image:
 	@echo "🐋 Building docker image..."
-	@docker build . -t ${APP_NAME}
+	@token=$$(gh auth token) && GH_TOKEN=$$token docker build --secret id=gh_token,env=GH_TOKEN . -t ${APP_NAME}
 
 .PHONY: container
 container:

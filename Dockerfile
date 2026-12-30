@@ -4,12 +4,20 @@ ARG TARGETOS
 ARG TARGETARCH
 
 WORKDIR /workspace
+ENV GOPRIVATE=github.com/PixoVR/pixo-golang-clients,github.com/PixoVR/pixo-golang-server-utilities
+
 # Copy the Go Modules manifests
 COPY go.mod go.mod
 COPY go.sum go.sum
 # cache deps before building and copying source so that we don't need to re-download as much
 # and so that source changes don't invalidate our downloaded layer
-RUN go mod download
+# The token is passed as a header through git's environment, so it is never written into a layer.
+RUN --mount=type=secret,id=gh_token,required=true \
+    TOKEN=$(cat /run/secrets/gh_token) && \
+    GIT_CONFIG_COUNT=1 \
+    GIT_CONFIG_KEY_0=http.https://github.com/.extraHeader \
+    GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" \
+    go mod download
 
 # Copy the go source
 COPY cmd/main.go cmd/main.go
